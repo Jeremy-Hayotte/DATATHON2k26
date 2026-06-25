@@ -1,0 +1,47 @@
+{
+  "name": "01_main_orchestrator",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "crisis-orchestrator", "responseMode": "lastNode"},
+      "id": "webhook",
+      "name": "User Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "crisis-orchestrator"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\nconst intent = body.requested_output ?? 'analysis';\nconst endpoint = intent === 'draft' ? '/agents/write' : intent === 'strategy' ? '/agents/strategize' : '/agents/analyze';\nreturn [{json: {...body, endpoint}}];"
+      },
+      "id": "route",
+      "name": "Route Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000' + $json.endpoint }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $json.question, case_id: $json.case_id ?? null, channel: $json.channel ?? null } }}",
+        "options": {}
+      },
+      "id": "call",
+      "name": "Call Selected Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 0]
+    }
+  ],
+  "connections": {
+    "User Request": {"main": [[{"node": "Route Intent", "type": "main", "index": 0}]]},
+    "Route Intent": {"main": [[{"node": "Call Selected Agent", "type": "main", "index": 0}]]}
+  },
+  "settings": {},
+  "active": false,
+  "versionId": "00000000-0000-4000-8000-000000000002"
+}
+

@@ -1,0 +1,2 @@
+"""Datathon crisis intelligence MVP."""
+

@@ -1,0 +1,36 @@
+{
+  "name": "30_strategy_approval",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "approve-strategy", "responseMode": "lastNode"},
+      "id": "webhook",
+      "name": "Human Approval",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "approve-strategy"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/cases/' + ($json.body.case_id ?? $json.case_id) + '/approve-strategy' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { approved: $json.body.approved ?? $json.approved, selected_option: $json.body.selected_option ?? $json.selected_option, comment: $json.body.comment ?? '' } }}",
+        "options": {}
+      },
+      "id": "approve",
+      "name": "Store Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    }
+  ],
+  "connections": {
+    "Human Approval": {"main": [[{"node": "Store Approval", "type": "main", "index": 0}]]}
+  },
+  "settings": {},
+  "active": false,
+  "versionId": "00000000-0000-4000-8000-000000000005"
+}
+

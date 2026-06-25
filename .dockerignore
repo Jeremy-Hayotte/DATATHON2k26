@@ -1,0 +1,11 @@
+.env
+.git
+.pytest_cache
+__pycache__
+**/__pycache__
+*.pyc
+data/
+n8n_data/
+Datathon_mastere.pdf
+dictionnaire_bdd.xlsx
+*.md

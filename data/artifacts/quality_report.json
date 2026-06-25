@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-06-25T12:35:04.888161+00:00",
+  "raw_path": "data.xlsx",
+  "row_count": 35396,
+  "column_count": 30,
+  "missing_columns": [],
+  "extra_columns": [],
+  "invalid_dates": 0,
+  "duplicate_urls": 0,
+  "unique_texts": 6275,
+  "unique_authors": 10432,
+  "retweet_share": 0.8579500508532037,
+  "retweets_without_source": 0,
+  "replies_without_parent": 11,
+  "text_loss": 0,
+  "status": "PASS"
+}

@@ -1,0 +1,13 @@
+{
+  "tone": ["factuel", "neutre", "concis", "non accusatoire"],
+  "required": ["distinguer les faits des interprétations", "utiliser uniquement les faits validés", "indiquer les dates lorsque nécessaire"],
+  "forbidden": ["qualifier un compte de bot sans preuve", "affirmer une coordination malveillante", "attaquer personnellement un auteur", "publier automatiquement"],
+  "channel_limits": {
+    "x_post": 280,
+    "x_thread": 280,
+    "communique": 2500,
+    "faq": 4000,
+    "talking_points": 2000
+  }
+}
+

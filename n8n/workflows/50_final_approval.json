@@ -1,0 +1,36 @@
+{
+  "name": "50_final_approval",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "approve-draft", "responseMode": "lastNode"},
+      "id": "webhook",
+      "name": "Final Human Approval",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "approve-draft"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/cases/' + ($json.body.case_id ?? $json.case_id) + '/approve-draft' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { approved: $json.body.approved ?? $json.approved, comment: $json.body.comment ?? '' } }}",
+        "options": {}
+      },
+      "id": "approve",
+      "name": "Store Final Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    }
+  ],
+  "connections": {
+    "Final Human Approval": {"main": [[{"node": "Store Final Approval", "type": "main", "index": 0}]]}
+  },
+  "settings": {},
+  "active": false,
+  "versionId": "00000000-0000-4000-8000-000000000007"
+}
+

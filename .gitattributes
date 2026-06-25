@@ -1,0 +1,5 @@
+data.xlsx filter=lfs diff=lfs merge=lfs -text
+data/*.duckdb filter=lfs diff=lfs merge=lfs -text
+data/artifacts/*.npy filter=lfs diff=lfs merge=lfs -text
+data/artifacts/*.joblib filter=lfs diff=lfs merge=lfs -text
+data/artifacts/*.parquet filter=lfs diff=lfs merge=lfs -text

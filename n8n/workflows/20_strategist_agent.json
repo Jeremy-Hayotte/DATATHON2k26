@@ -1,0 +1,36 @@
+{
+  "name": "20_strategist_agent",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "strategist-agent", "responseMode": "lastNode"},
+      "id": "webhook",
+      "name": "Strategy Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "strategist-agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/agents/strategize",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body ?? $json }}",
+        "options": {}
+      },
+      "id": "agent",
+      "name": "Gemini Strategist via API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    }
+  ],
+  "connections": {
+    "Strategy Request": {"main": [[{"node": "Gemini Strategist via API", "type": "main", "index": 0}]]}
+  },
+  "settings": {},
+  "active": false,
+  "versionId": "00000000-0000-4000-8000-000000000004"
+}
+

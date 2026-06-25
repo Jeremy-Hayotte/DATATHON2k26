@@ -1,0 +1,23 @@
+[
+  {
+    "id": "monitoring",
+    "name": "Surveillance et silence",
+    "when": "Volume en baisse, récit peu diffusé ou réponse susceptible de relancer la crise.",
+    "benefits": ["évite l'amplification", "préserve la capacité de réponse"],
+    "risks": ["laisse un vide informationnel"]
+  },
+  {
+    "id": "targeted_clarification",
+    "name": "Clarification factuelle ciblée",
+    "when": "Un fait précis et vérifiable structure un narratif en croissance.",
+    "benefits": ["corrige sans sur-réagir", "apporte des preuves"],
+    "risks": ["peut attirer l'attention sur le narratif"]
+  },
+  {
+    "id": "structured_statement",
+    "name": "Prise de parole structurée",
+    "when": "La crise franchit plusieurs communautés ou devient médiatique et persistante.",
+    "benefits": ["reprend l'initiative", "structure les faits et les mesures"],
+    "risks": ["forte exposition", "chaque imprécision peut être amplifiée"]
+  }
+]

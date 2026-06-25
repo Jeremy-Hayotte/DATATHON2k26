@@ -1,0 +1,12 @@
+[
+  {"id": "partialite_ideologique", "name": "Partialité idéologique", "description": "Accusations de sélection ou d'exclusion selon une orientation politique."},
+  {"id": "copinage_conflits", "name": "Copinage et conflits d'intérêts", "description": "Accusations d'entre-soi, de favoritisme ou de financement de proches."},
+  {"id": "argent_public", "name": "Argent public et subventions", "description": "Critiques de l'usage de l'argent public, des taxes et des aides."},
+  {"id": "critique_cnc", "name": "Critique générale du CNC", "description": "Remise en cause plus large du CNC, de CNC Talent ou du modèle culturel."},
+  {"id": "reponse_institutionnelle", "name": "Réponse institutionnelle", "description": "Réactions au communiqué, à l'exclusion, à la suspension ou à la communication du CNC."},
+  {"id": "defense_contextualisation", "name": "Défense et contextualisation", "description": "Défense d'Ultia ou du CNC, contextualisation et contre-discours."},
+  {"id": "harcelement_menaces", "name": "Harcèlement et menaces", "description": "Cyberharcèlement, insultes, menaces et protection des personnes."},
+  {"id": "information_neutre", "name": "Information ou relais neutre", "description": "Relais principalement informatif sans prise de position explicite."},
+  {"id": "autre_incertain", "name": "Autre ou incertain", "description": "Contenu hors taxonomie ou trop ambigu pour être classé."}
+]
+

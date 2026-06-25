@@ -1,0 +1,6 @@
+{
+  "model": "intfloat/multilingual-e5-base",
+  "count": 6275,
+  "dimensions": 768,
+  "generated_at": "2026-06-25T10:44:39.165712+00:00"
+}

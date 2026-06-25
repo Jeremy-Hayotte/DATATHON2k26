@@ -1,0 +1,455 @@
+{
+  "id": "completeCrisisMVP",
+  "name": "02_complete_crisis_journey",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Investigation\nCréation du dossier, analyse factuelle et preuves.",
+        "height": 170,
+        "width": 650,
+        "color": 5
+      },
+      "id": "note-analysis",
+      "name": "Zone Investigation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-80, -220]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Stratégie\nÉvaluation du risque et propositions de réponse.",
+        "height": 170,
+        "width": 440,
+        "color": 6
+      },
+      "id": "note-strategy",
+      "name": "Zone Stratégie",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [590, -220]
+    },
+    {
+      "parameters": {
+        "content": "## Validation humaine de la stratégie\nNouvelle exécution lorsque l'utilisateur approuve ou refuse une option.",
+        "height": 210,
+        "width": 670,
+        "color": 3
+      },
+      "id": "note-strategy-approval",
+      "name": "Zone Validation Stratégie",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [990, 90]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Rédaction\nAccessible uniquement après approbation de la stratégie.",
+        "height": 210,
+        "width": 440,
+        "color": 4
+      },
+      "id": "note-writing",
+      "name": "Zone Rédaction",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1640, 90]
+    },
+    {
+      "parameters": {
+        "content": "## Validation finale\nAucune publication automatique. La décision finale est enregistrée dans le dossier.",
+        "height": 210,
+        "width": 720,
+        "color": 3
+      },
+      "id": "note-final-approval",
+      "name": "Zone Validation Finale",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [2070, 400]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "complete-crisis-flow/start",
+        "responseMode": "lastNode"
+      },
+      "id": "start-webhook",
+      "name": "1 - Nouvelle crise",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, -120],
+      "webhookId": "complete-crisis-flow-start"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\nif (!body.question) throw new Error('question est obligatoire');\nreturn [{json: {\n  question: body.question,\n  channel: body.channel ?? 'communique',\n  requested_output: 'draft'\n}}];"
+      },
+      "id": "normalize-start",
+      "name": "2 - Cadrer la demande",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [230, -120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/cases",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $json.question, requested_output: 'draft', channel: $json.channel } }}",
+        "options": {}
+      },
+      "id": "create-case",
+      "name": "3 - Créer le dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, -120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/agents/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $('2 - Cadrer la demande').item.json.question, case_id: $json.case_id, channel: $('2 - Cadrer la demande').item.json.channel } }}",
+        "options": {}
+      },
+      "id": "analyst",
+      "name": "4 - Agent Analyste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [690, -120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/agents/strategize",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $('2 - Cadrer la demande').item.json.question, case_id: $('3 - Créer le dossier').item.json.case_id, channel: $('2 - Cadrer la demande').item.json.channel } }}",
+        "options": {}
+      },
+      "id": "strategist",
+      "name": "5 - Agent Stratège",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, -120]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {\n  status: 'AWAITING_STRATEGY_APPROVAL',\n  case_id: $('3 - Créer le dossier').item.json.case_id,\n  question: $('2 - Cadrer la demande').item.json.question,\n  channel: $('2 - Cadrer la demande').item.json.channel,\n  strategy: $json,\n  next_action: 'POST /webhook/complete-crisis-flow/approve-strategy avec case_id, approved et selected_option'\n}}];"
+      },
+      "id": "await-strategy",
+      "name": "6 - Attendre validation stratégie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1150, -120]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "complete-crisis-flow/approve-strategy",
+        "responseMode": "lastNode"
+      },
+      "id": "strategy-webhook",
+      "name": "7 - Décision humaine stratégie",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [1070, 180],
+      "webhookId": "complete-crisis-flow-approve-strategy"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\nif (!body.case_id) throw new Error('case_id est obligatoire');\nreturn [{json: {\n  case_id: body.case_id,\n  approved: body.approved === true,\n  selected_option: body.selected_option ?? null,\n  comment: body.comment ?? '',\n  channel: body.channel ?? null\n}}];"
+      },
+      "id": "normalize-strategy-approval",
+      "name": "8 - Normaliser la décision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1300, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/cases/' + $json.case_id + '/approve-strategy' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { approved: $json.approved, selected_option: $json.selected_option, comment: $json.comment } }}",
+        "options": {}
+      },
+      "id": "store-strategy-approval",
+      "name": "9 - Enregistrer validation stratégie",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1530, 180]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "strategy-approved-condition",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "STRATEGY_APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-strategy-approved",
+      "name": "10 - Stratégie approuvée ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1760, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/agents/write",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $json.question, case_id: $json.case_id, channel: $('8 - Normaliser la décision').item.json.channel ?? $json.channel ?? 'communique' } }}",
+        "options": {}
+      },
+      "id": "writer",
+      "name": "11 - Agent Rédacteur",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1990, 120]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {\n  status: 'AWAITING_FINAL_APPROVAL',\n  case_id: $('9 - Enregistrer validation stratégie').item.json.case_id,\n  draft: $json,\n  publication_automatic: false,\n  next_action: 'POST /webhook/complete-crisis-flow/approve-draft avec case_id et approved'\n}}];"
+      },
+      "id": "await-final",
+      "name": "12 - Attendre validation finale",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2220, 120]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {\n  status: $json.status,\n  case_id: $json.case_id,\n  message: 'La stratégie a été refusée. Aucun brouillon n’a été généré.',\n  publication_automatic: false\n}}];"
+      },
+      "id": "strategy-rejected",
+      "name": "Stratégie refusée - arrêt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1990, 280]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "complete-crisis-flow/approve-draft",
+        "responseMode": "lastNode"
+      },
+      "id": "final-webhook",
+      "name": "13 - Décision humaine finale",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [2150, 500],
+      "webhookId": "complete-crisis-flow-approve-draft"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\nif (!body.case_id) throw new Error('case_id est obligatoire');\nreturn [{json: {\n  case_id: body.case_id,\n  approved: body.approved === true,\n  comment: body.comment ?? ''\n}}];"
+      },
+      "id": "normalize-final-approval",
+      "name": "14 - Normaliser décision finale",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2380, 500]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/cases/' + $json.case_id + '/approve-draft' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { approved: $json.approved, comment: $json.comment } }}",
+        "options": {}
+      },
+      "id": "store-final-approval",
+      "name": "15 - Enregistrer décision finale",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2610, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {\n  status: $json.status,\n  case_id: $json.case_id,\n  approved: $json.status === 'FINAL_APPROVED',\n  message: $json.status === 'FINAL_APPROVED' ? 'Brouillon validé. Aucune publication automatique.' : 'Brouillon refusé.',\n  publication_automatic: false,\n  case: $json\n}}];"
+      },
+      "id": "final-result",
+      "name": "16 - Clôturer le parcours",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2840, 500]
+    }
+  ],
+  "connections": {
+    "1 - Nouvelle crise": {
+      "main": [
+        [
+          {
+            "node": "2 - Cadrer la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 - Cadrer la demande": {
+      "main": [
+        [
+          {
+            "node": "3 - Créer le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 - Créer le dossier": {
+      "main": [
+        [
+          {
+            "node": "4 - Agent Analyste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4 - Agent Analyste": {
+      "main": [
+        [
+          {
+            "node": "5 - Agent Stratège",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 - Agent Stratège": {
+      "main": [
+        [
+          {
+            "node": "6 - Attendre validation stratégie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7 - Décision humaine stratégie": {
+      "main": [
+        [
+          {
+            "node": "8 - Normaliser la décision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8 - Normaliser la décision": {
+      "main": [
+        [
+          {
+            "node": "9 - Enregistrer validation stratégie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "9 - Enregistrer validation stratégie": {
+      "main": [
+        [
+          {
+            "node": "10 - Stratégie approuvée ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10 - Stratégie approuvée ?": {
+      "main": [
+        [
+          {
+            "node": "11 - Agent Rédacteur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stratégie refusée - arrêt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11 - Agent Rédacteur": {
+      "main": [
+        [
+          {
+            "node": "12 - Attendre validation finale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "13 - Décision humaine finale": {
+      "main": [
+        [
+          {
+            "node": "14 - Normaliser décision finale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "14 - Normaliser décision finale": {
+      "main": [
+        [
+          {
+            "node": "15 - Enregistrer décision finale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 - Enregistrer décision finale": {
+      "main": [
+        [
+          {
+            "node": "16 - Clôturer le parcours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "active": false,
+  "versionId": "00000000-0000-4000-8000-000000000009"
+}

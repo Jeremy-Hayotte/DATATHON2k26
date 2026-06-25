@@ -1,0 +1,82 @@
+{
+  "training_rows": 600,
+  "human_reviewed_rows": 0,
+  "labels": {
+    "partialite_ideologique": {
+      "positives": 128,
+      "negatives": 472,
+      "cv_f1": 0.6983050847457627,
+      "threshold": 0.475,
+      "class_weight": "balanced",
+      "C": 10.0
+    },
+    "copinage_conflits": {
+      "positives": 79,
+      "negatives": 521,
+      "cv_f1": 0.47474747474747475,
+      "threshold": 0.175,
+      "class_weight": null,
+      "C": 10.0
+    },
+    "argent_public": {
+      "positives": 189,
+      "negatives": 411,
+      "cv_f1": 0.7159353348729792,
+      "threshold": 0.425,
+      "class_weight": "balanced",
+      "C": 10.0
+    },
+    "critique_cnc": {
+      "positives": 219,
+      "negatives": 381,
+      "cv_f1": 0.6028257456828885,
+      "threshold": 0.4,
+      "class_weight": "balanced",
+      "C": 5.0
+    },
+    "reponse_institutionnelle": {
+      "positives": 61,
+      "negatives": 539,
+      "cv_f1": 0.5826771653543307,
+      "threshold": 0.175,
+      "class_weight": null,
+      "C": 10.0
+    },
+    "defense_contextualisation": {
+      "positives": 103,
+      "negatives": 497,
+      "cv_f1": 0.43902439024390244,
+      "threshold": 0.425,
+      "class_weight": "balanced",
+      "C": 10.0
+    },
+    "harcelement_menaces": {
+      "positives": 21,
+      "negatives": 579,
+      "cv_f1": 0.42424242424242425,
+      "threshold": 0.675,
+      "class_weight": "balanced",
+      "C": 5.0
+    },
+    "information_neutre": {
+      "positives": 63,
+      "negatives": 537,
+      "cv_f1": 0.5471698113207547,
+      "threshold": 0.6,
+      "class_weight": "balanced",
+      "C": 5.0
+    },
+    "autre_incertain": {
+      "positives": 100,
+      "negatives": 500,
+      "cv_f1": 0.6311475409836066,
+      "threshold": 0.225,
+      "class_weight": null,
+      "C": 10.0
+    }
+  },
+  "macro_tuning_cv_f1_available_labels": 0.568452774688236,
+  "pseudo_labels_used": true,
+  "evaluation_warning": "Ce score sert au réglage interne sur des préannotations Gemini. Il ne remplace pas une évaluation sur un jeu humain séparé.",
+  "generated_at": "2026-06-25T11:41:26.542340+00:00"
+}

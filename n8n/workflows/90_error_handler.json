@@ -1,0 +1,29 @@
+{
+  "name": "90_error_handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {status: 'error', workflow: $json.workflow?.name, message: $json.execution?.error?.message ?? 'Unknown error', execution_id: $json.execution?.id}}];"
+      },
+      "id": "format",
+      "name": "Format Controlled Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 0]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {"main": [[{"node": "Format Controlled Error", "type": "main", "index": 0}]]}
+  },
+  "settings": {},
+  "active": false,
+  "versionId": "00000000-0000-4000-8000-000000000008"
+}

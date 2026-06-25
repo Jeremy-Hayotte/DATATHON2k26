@@ -1,0 +1,36 @@
+{
+  "name": "10_analyst_agent",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "analyst-agent", "responseMode": "lastNode"},
+      "id": "webhook",
+      "name": "Analyst Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "analyst-agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/agents/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body ?? $json }}",
+        "options": {}
+      },
+      "id": "agent",
+      "name": "Gemini Analyst via API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    }
+  ],
+  "connections": {
+    "Analyst Request": {"main": [[{"node": "Gemini Analyst via API", "type": "main", "index": 0}]]}
+  },
+  "settings": {},
+  "active": false,
+  "versionId": "00000000-0000-4000-8000-000000000003"
+}
+

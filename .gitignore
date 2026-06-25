@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.streamlit/
+data/processed/
+data/artifacts/gemini_cache/
+data/artifacts/*test_case_id.txt
+n8n_data/
+*.pyc
